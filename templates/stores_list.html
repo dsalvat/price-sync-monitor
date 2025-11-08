@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Tiendas{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Gestión de Tiendas</h1>
+
+<div class="card">
+    <h2>Lista de Tiendas</h2>
+    <p style="margin-bottom: 1rem; color: #7f8c8d;">
+        El semáforo indica el estado de sincronización de todos los TPVs de cada tienda.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Estado</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Dirección</th>
+                <th>TPVs Total</th>
+                <th>Sincronizados</th>
+                <th>Pendientes</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in stores_data %}
+            <tr>
+                <td>
+                    <span class="semaphore {{ item.status }}" title="
+                    {% if item.status == 'green' %}Todos sincronizados
+                    {% elif item.status == 'yellow' %}Sincronización parcial
+                    {% else %}Sin sincronizar{% endif %}"></span>
+                </td>
+                <td><strong>{{ item.store.code }}</strong></td>
+                <td>{{ item.store.name }}</td>
+                <td>{{ item.store.address|default:"-"|truncatewords:5 }}</td>
+                <td>{{ item.total_tpvs }}</td>
+                <td style="color: #27ae60; font-weight: bold;">{{ item.synced_tpvs }}</td>
+                <td>
+                    {% if item.pending_tpvs > 0 %}
+                        <span style="color: #e74c3c; font-weight: bold;">{{ item.pending_tpvs }}</span>
+                    {% else %}
+                        <span style="color: #7f8c8d;">0</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'store_detail' item.store.pk %}" class="btn btn-primary">Ver TPVs</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem;">
+                    No hay tiendas registradas. Usa el panel de administración para crear tiendas y TPVs.
+                    <br><br>
+                    <a href="/admin/sync_monitor/store/add/" class="btn btn-primary">Crear Tienda</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Leyenda de Semáforos</h2>
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><span class="semaphore green"></span> <strong>Verde:</strong> Todos los TPVs de la tienda están sincronizados</div>
+        <div><span class="semaphore yellow"></span> <strong>Amarillo:</strong> Algunos TPVs pendientes de sincronizar</div>
+        <div><span class="semaphore red"></span> <strong>Rojo:</strong> Ningún TPV sincronizado o sin TPVs configurados</div>
+    </div>
+</div>
+{% endblock %}

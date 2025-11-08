@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}TPV {{ tpv.code }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'store_detail' tpv.store.pk %}" class="btn btn-secondary">← Volver a Tienda</a>
+</div>
+
+<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+    <span class="semaphore {{ tpv.get_sync_status }}" style="width: 40px; height: 40px;"></span>
+    <h1 style="margin: 0;">TPV {{ tpv.code }}</h1>
+</div>
+
+<div class="card">
+    <h2>Información del TPV</h2>
+    <table style="width: auto;">
+        <tr>
+            <td style="font-weight: bold;">Código:</td>
+            <td>{{ tpv.code }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Nombre:</td>
+            <td>{{ tpv.name }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Tienda:</td>
+            <td>
+                <a href="{% url 'store_detail' tpv.store.pk %}">
+                    {{ tpv.store.code }} - {{ tpv.store.name }}
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Dirección IP:</td>
+            <td>{{ tpv.ip_address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Estado de Sincronización:</td>
+            <td>
+                {% if tpv.is_synced %}
+                    <span style="color: #27ae60; font-weight: bold;">✓ Sincronizado</span>
+                {% else %}
+                    <span style="color: #e74c3c; font-weight: bold;">✗ No Sincronizado</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Última Sincronización:</td>
+            <td>
+                {% if tpv.last_sync %}
+                    {{ tpv.last_sync|date:"d/m/Y H:i:s" }}
+                {% else %}
+                    <span style="color: #95a5a6;">Nunca sincronizado</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Estado:</td>
+            <td>
+                {% if tpv.active %}
+                    <span style="color: #27ae60;">✓ Activo</span>
+                {% else %}
+                    <span style="color: #e74c3c;">✗ Inactivo</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Creado:</td>
+            <td>{{ tpv.created_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Última Actualización:</td>
+            <td>{{ tpv.updated_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+    </table>
+</div>
+
+{% if logs %}
+<div class="card">
+    <h2>Historial de Sincronizaciones</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                <th>Mensaje</th>
+                <th>Cambio de Precio</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+                <td>{{ log.get_log_type_display }}</td>
+                <td>
+                    {% if log.success %}
+                        <span style="color: #27ae60; font-weight: bold;">✓ Exitoso</span>
+                    {% else %}
+                        <span style="color: #e74c3c; font-weight: bold;">✗ Error</span>
+                    {% endif %}
+                </td>
+                <td>{{ log.message }}</td>
+                <td>
+                    {% if log.price_change %}
+                        <a href="{% url 'price_change_detail' log.price_change.pk %}">
+                            #{{ log.price_change.id }} - {{ log.price_change.product_code }}
+                        </a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p style="text-align: center; color: #7f8c8d; padding: 2rem;">
+        No hay historial de sincronizaciones para este TPV.
+    </p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Estado del Semáforo</h2>
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><span class="semaphore green"></span> <strong>Verde:</strong> TPV sincronizado correctamente</div>
+        <div><span class="semaphore red"></span> <strong>Rojo:</strong> TPV pendiente de sincronizar</div>
+    </div>
+</div>
+{% endblock %}

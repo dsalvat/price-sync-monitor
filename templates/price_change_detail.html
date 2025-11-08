@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle Cambio de Precio #{{ change.id }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'price_changes_list' %}" class="btn">← Volver a Lista</a>
+</div>
+
+<h1 style="margin-bottom: 2rem;">Cambio de Precio #{{ change.id }}</h1>
+
+<div class="card">
+    <h2>Información del Cambio</h2>
+    <table style="width: auto;">
+        <tr>
+            <td style="font-weight: bold;">Código Producto:</td>
+            <td>{{ change.product_code }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Nombre Producto:</td>
+            <td>{{ change.product_name|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Precio Anterior:</td>
+            <td>{{ change.old_price }} €</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Precio Nuevo:</td>
+            <td><strong style="font-size: 1.2rem; color: #27ae60;">{{ change.new_price }} €</strong></td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Estado:</td>
+            <td>
+                {% if change.status == 'pending' %}
+                    <span style="background: #fff3cd; color: #856404; padding: 0.25rem 0.75rem; border-radius: 12px;">Pendiente</span>
+                {% elif change.status == 'approved' %}
+                    <span style="background: #d1ecf1; color: #0c5460; padding: 0.25rem 0.75rem; border-radius: 12px;">Aprobado</span>
+                {% elif change.status == 'sent_to_backoffice' %}
+                    <span style="background: #d4edda; color: #155724; padding: 0.25rem 0.75rem; border-radius: 12px;">En Back Office</span>
+                {% elif change.status == 'sent_to_tpvs' %}
+                    <span style="background: #d4edda; color: #155724; padding: 0.25rem 0.75rem; border-radius: 12px;">Enviado a TPVs</span>
+                {% else %}
+                    <span style="background: #f8d7da; color: #721c24; padding: 0.25rem 0.75rem; border-radius: 12px;">Rechazado</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Fecha Efectiva:</td>
+            <td>{{ change.effective_date|date:"d/m/Y H:i" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Detectado:</td>
+            <td>{{ change.detected_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% if change.approved_at %}
+        <tr>
+            <td style="font-weight: bold;">Aprobado:</td>
+            <td>{{ change.approved_at|date:"d/m/Y H:i" }} por {{ change.approved_by }}</td>
+        </tr>
+        {% endif %}
+        {% if change.sent_to_backoffice_at %}
+        <tr>
+            <td style="font-weight: bold;">Enviado a Back Office:</td>
+            <td>{{ change.sent_to_backoffice_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endif %}
+        {% if change.sent_to_tpvs_at %}
+        <tr>
+            <td style="font-weight: bold;">Enviado a TPVs:</td>
+            <td>{{ change.sent_to_tpvs_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+        {% endif %}
+    </table>
+</div>
+
+<div class="card">
+    <h2>Acciones</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        {% if change.status == 'pending' %}
+            <form method="post" action="{% url 'approve_price_change' change.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: #27ae60;" onclick="return confirm('¿Confirmar envío del cambio al Back Office?');">
+                    ✓ Aprobar y Enviar a Back Office
+                </button>
+            </form>
+        {% endif %}
+        
+        {% if change.status == 'sent_to_backoffice' %}
+            <form method="post" action="{% url 'send_to_tpvs' change.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: #27ae60;" onclick="return confirm('¿Confirmar envío del cambio a TODOS los TPVs?');">
+                    📡 Enviar a Todos los TPVs
+                </button>
+            </form>
+        {% endif %}
+        
+        {% if change.status == 'sent_to_tpvs' %}
+            <span style="color: #27ae60; font-weight: bold; font-size: 1.2rem;">✓ Proceso completado</span>
+        {% endif %}
+    </div>
+</div>
+
+{% if logs %}
+<div class="card">
+    <h2>Historial de Sincronización</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>TPV</th>
+                <th>Estado</th>
+                <th>Mensaje</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+                <td>{{ log.get_log_type_display }}</td>
+                <td>{{ log.tpv|default:"-" }}</td>
+                <td>
+                    {% if log.success %}
+                        <span style="color: #27ae60;">✓ Exitoso</span>
+                    {% else %}
+                        <span style="color: #e74c3c;">✗ Error</span>
+                    {% endif %}
+                </td>
+                <td>{{ log.message }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

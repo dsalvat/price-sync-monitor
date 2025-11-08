@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Tienda {{ store.code }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1rem;">
+    <a href="{% url 'stores_list' %}" class="btn btn-secondary">← Volver a Tiendas</a>
+</div>
+
+<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+    <span class="semaphore {{ store_status }}" style="width: 40px; height: 40px;"></span>
+    <h1 style="margin: 0;">{{ store.name }}</h1>
+</div>
+
+<div class="card">
+    <h2>Información de la Tienda</h2>
+    <table style="width: auto;">
+        <tr>
+            <td style="font-weight: bold;">Código:</td>
+            <td>{{ store.code }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Nombre:</td>
+            <td>{{ store.name }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Dirección:</td>
+            <td>{{ store.address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">Estado:</td>
+            <td>
+                {% if store.active %}
+                    <span style="color: #27ae60;">✓ Activa</span>
+                {% else %}
+                    <span style="color: #e74c3c;">✗ Inactiva</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">TPVs Totales:</td>
+            <td>{{ tpvs.count }}</td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold;">TPVs Sincronizados:</td>
+            <td style="color: #27ae60; font-weight: bold;">{{ tpvs|length|add:0 }}
+                {% for tpv in tpvs %}{% if tpv.is_synced %}{{ forloop.counter0|add:1 }}{% endif %}{% endfor %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <h2>TPVs de la Tienda</h2>
+    <p style="margin-bottom: 1rem; color: #7f8c8d;">
+        Cada TPV muestra su estado de sincronización individual.
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Estado</th>
+                <th>Código TPV</th>
+                <th>Nombre</th>
+                <th>Dirección IP</th>
+                <th>Última Sincronización</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tpv in tpvs %}
+            <tr>
+                <td>
+                    <span class="semaphore {{ tpv.get_sync_status }}" title="
+                    {% if tpv.is_synced %}Sincronizado{% else %}No sincronizado{% endif %}"></span>
+                </td>
+                <td><strong>{{ tpv.code }}</strong></td>
+                <td>{{ tpv.name }}</td>
+                <td>{{ tpv.ip_address|default:"-" }}</td>
+                <td>
+                    {% if tpv.last_sync %}
+                        {{ tpv.last_sync|date:"d/m/Y H:i" }}
+                    {% else %}
+                        <span style="color: #95a5a6;">Nunca</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if tpv.active %}
+                        <span style="color: #27ae60;">✓</span>
+                    {% else %}
+                        <span style="color: #e74c3c;">✗</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'tpv_detail' tpv.pk %}" class="btn btn-primary">Ver Detalle</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem;">
+                    No hay TPVs configurados para esta tienda.
+                    <br><br>
+                    <a href="/admin/sync_monitor/tpv/add/?store={{ store.pk }}" class="btn btn-primary">Agregar TPV</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Estado de Sincronización</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div class="stat-card">
+            <h3>Estado General</h3>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="semaphore {{ store_status }}" style="width: 32px; height: 32px;"></span>
+                <span style="font-size: 1.2rem; font-weight: bold;">
+                    {% if store_status == 'green' %}Sincronizado
+                    {% elif store_status == 'yellow' %}Parcial
+                    {% else %}No Sincronizado{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <h3>TPVs Sincronizados</h3>
+            <div class="number" style="color: #27ae60;">
+                {{ tpvs|length|add:0 }}
+                {% for tpv in tpvs %}{% if tpv.is_synced %}{{ forloop.counter0|add:1 }}{% endif %}{% endfor %}
+                / {{ tpvs.count }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

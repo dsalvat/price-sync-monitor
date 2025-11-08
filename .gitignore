@@ -1,0 +1,76 @@
+# Environment variables
+# Never commit .env files, they contain secrets.
+.env
+.env.*
+local_settings.py
+
+# Dependencies
+# Ignore virtual environment folders.
+env/
+venv/
+.venv/
+ENV/
+__pypackages__/
+
+# Python bytecode and artifacts
+# These are generated automatically.
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Django
+# Ignore log files, database files, and collected static/media files.
+*.log
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Test & Coverage
+# Ignore test reports and coverage data.
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.pytest_cache/
+
+# IDE & Editor files
+# Ignore settings and temporary files from common editors.
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Docker
+# Ignore Docker-specific context files if you have a .dockerignore.
+# If not, you might want to add more specific Docker ignores here.
+.dockerignore
+
+# Other
+.ipynb_checkpoints

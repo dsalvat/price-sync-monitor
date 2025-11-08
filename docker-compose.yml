@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: price_sync_db
+      POSTGRES_USER: priceadmin
+      POSTGRES_PASSWORD: priceadmin123
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://priceadmin:priceadmin123@db:5432/price_sync_db
+      - DEBUG=True
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

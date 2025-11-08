@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sistema de Sincronización{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Cambios Pendientes</h3>
+        <div class="number">{{ pending_changes }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Cambios Aprobados</h3>
+        <div class="number">{{ approved_changes }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Tiendas</h3>
+        <div class="number">{{ total_stores }}</div>
+    </div>
+</div>
+
+<div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+    <a href="{% url 'check_bigquery_updates' %}" class="btn btn-primary">🔍 Verificar Nuevos Cambios BigQuery</a>
+    <form method="post" action="{% url 'check_consistency' %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">✓ Verificar Consistencia</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Estado de Tiendas</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Estado</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>TPVs Total</th>
+                <th>TPVs Sincronizados</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in stores_data %}
+            <tr>
+                <td>
+                    <span class="semaphore {{ item.status }}"></span>
+                </td>
+                <td>{{ item.store.code }}</td>
+                <td>{{ item.store.name }}</td>
+                <td>{{ item.tpv_count }}</td>
+                <td>{{ item.synced_count }}</td>
+                <td>
+                    <a href="{% url 'store_detail' item.store.pk %}" class="btn btn-primary">Ver Detalle</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 2rem;">
+                    No hay tiendas registradas. Usa el admin de Django para crear tiendas y TPVs.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Leyenda de Semáforos</h2>
+    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><span class="semaphore green"></span> Verde: Todos los TPVs sincronizados</div>
+        <div><span class="semaphore yellow"></span> Amarillo: Algunos TPVs pendientes de sincronizar</div>
+        <div><span class="semaphore red"></span> Rojo: Ningún TPV sincronizado o sin TPVs</div>
+    </div>
+</div>
+{% endblock %}

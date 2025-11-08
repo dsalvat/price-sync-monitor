@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Cambios de Precio{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">Cambios de Precio</h1>
+
+<div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: center;">
+    <a href="{% url 'check_bigquery_updates' %}" class="btn btn-primary">🔍 Verificar Nuevos Cambios</a>
+    
+    <div style="margin-left: auto;">
+        <label for="status-filter" style="margin-right: 0.5rem;">Filtrar por estado:</label>
+        <select id="status-filter" onchange="window.location.href='?status=' + this.value" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd;">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Todos</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pendientes</option>
+            <option value="sent_to_backoffice" {% if status_filter == 'sent_to_backoffice' %}selected{% endif %}>En Back Office</option>
+            <option value="sent_to_tpvs" {% if status_filter == 'sent_to_tpvs' %}selected{% endif %}>Enviado a TPVs</option>
+            <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rechazados</option>
+        </select>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Código Producto</th>
+                <th>Producto</th>
+                <th>Precio Anterior</th>
+                <th>Precio Nuevo</th>
+                <th>Estado</th>
+                <th>Detectado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for change in changes %}
+            <tr>
+                <td>{{ change.id }}</td>
+                <td><strong>{{ change.product_code }}</strong></td>
+                <td>{{ change.product_name|default:"-" }}</td>
+                <td>{{ change.old_price }} €</td>
+                <td><strong>{{ change.new_price }} €</strong></td>
+                <td>
+                    {% if change.status == 'pending' %}
+                        <span class="badge badge-pending">Pendiente</span>
+                    {% elif change.status == 'approved' %}
+                        <span class="badge badge-approved">Aprobado</span>
+                    {% elif change.status == 'sent_to_backoffice' %}
+                        <span class="badge badge-sent">En Back Office</span>
+                    {% elif change.status == 'sent_to_tpvs' %}
+                        <span class="badge badge-sent">Enviado a TPVs</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Rechazado</span>
+                    {% endif %}
+                </td>
+                <td>{{ change.detected_at|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'price_change_detail' change.pk %}" class="btn btn-primary">Ver Detalle</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem;">
+                    No hay cambios de precio para mostrar. Haz clic en "Verificar Nuevos Cambios" para buscar actualizaciones en BigQuery.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
